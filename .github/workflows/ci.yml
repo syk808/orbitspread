@@ -21,9 +21,15 @@ jobs:
       - name: Run Soroban clearinghouse, SAC conservation & agent firewall tests
         working-directory: contracts/orbitspread
         run: cargo test -- --nocapture
-      - name: Compile Soroban Protocol 30 WASM (wasm32v1-none)
+      - name: Install stellar-cli v30.0.1
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/stellar" --version
+      - name: Build Soroban Protocol 30 WASM (wasm32v1-none)
         working-directory: contracts/orbitspread
-        run: cargo build --release --target wasm32v1-none
+        run: stellar contract build
 
   python-engine:
     name: Python Pricer, Parity & Conservation Tests
