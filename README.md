@@ -30,20 +30,35 @@ OrbitSpread is a **100% fully-collateralized capped option-spread clearinghouse*
 3. **Interactive Quantitative Options & Agent Firewall Terminal (`docs/index.html`)**:
    - Instant online/offline SVG `<clipPath>` dual buyer/writer payoff diagram, real-time browser WebCrypto `SHA-256` quote commitment calculator, bit-identical `BigInt` Soroban Agent Firewall simulator, and live Stellar Testnet Protocol 30 ledger telemetry.
 
-## Quickstart
+## Who It Is For
+
+- **Treasury Managers & DeFi Vaults**: Delegate bounded option-hedging permissions to AI agents without exposing principal to unlimited leverage or wallet-drain exploits.
+- **Options Market Makers & Prediction Traders**: Trade capped Call Spreads, Put Spreads, and Binary Event Calls on Stellar with zero liquidation risk and front-run-resistant SHA-256 Commit-Reveal quotes.
+
+## How to run
+
+### Prerequisites & Environment Variables
+
+- **Local Demo & Pricer**: Python 3.12+ (no API keys or secrets required; offline fallback included). Optional env var `STELLAR_RPC_URL` (defaults to `https://soroban-testnet.stellar.org`).
+- **Soroban Protocol 30 Contract (Optional)**: Rust `stable` with `wasm32v1-none` target and `stellar-cli` v30.0.1+.
+
+### Single Start Command (Run Tests, Refresh Snapshot & Launch Local Terminal)
+
+```bash
+python -m pip install -e ".[dev]" && pytest -v && orbitspread-sim --out docs/data/orbitspread_live_snapshot.json && python -m http.server 8000 --directory docs
+```
+
+Then open `http://localhost:8000` (or use the live hosted terminal at https://syk808.github.io/orbitspread/).
+
+### Soroban Protocol 30 Contract Tests & WASM Build
 
 ```bash
 # 1. Run Soroban Protocol 30 Rust unit tests (SAC custody, Commit-Reveal, Agent Firewall)
 cd contracts/orbitspread && cargo test -- --nocapture
 
-# 2. Build optimized Soroban WASM (wasm32v1-none)
+# 2. Build optimized Soroban Protocol 30 WASM (wasm32v1-none)
 stellar contract build
 
-# 3. Run Python pricer, 300-spread conservation & parity suite
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+# 3. Lint Python engine
 ruff check orbitspread_engine tests
-pytest -v
-
-# 4. Refresh live Stellar Testnet + Spot snapshot
-orbitspread-sim --live --out docs/data/orbitspread_live_snapshot.json
 ```
