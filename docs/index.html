@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OrbitSpread — Stellar Soroban Option-Spread Clearinghouse &amp; AI Agent Firewall</title>
+    <style>
+      :root {
+        --bg: #f4f7f6;
+        --surface: #ffffff;
+        --surface-2: #edf2f0;
+        --ink: #0c1816;
+        --ink-2: #3d524e;
+        --ink-3: #647c77;
+        --border: #d4e0dc;
+        --accent: #0f766e;
+        --accent-soft: #ccfbf1;
+        --ok: #15803d;
+        --ok-soft: #dcfce7;
+        --bad: #be123c;
+        --bad-soft: #ffe4e6;
+        --warn: #b45309;
+        --warn-soft: #fef3c7;
+        --r-md: 10px;
+        --r-lg: 14px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+      .tabular { font-variant-numeric: tabular-nums; }
+      header.topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .brand-group { display: flex; align-items: baseline; gap: 10px; }
+      .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); }
+      .brand-sub { font-size: 12px; color: var(--ink-2); }
+      .pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+      .pill-bad { background: var(--bad-soft); color: var(--bad); border-color: #fda4af; }
+      .pill-accent { background: var(--accent-soft); color: var(--accent); border-color: #5eead4; }
+      button.btn {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      button.btn-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+      main {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 18px;
+        box-shadow: 0 1px 2px rgba(12, 24, 22, 0.04);
+      }
+      .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); font-weight: 700; }
+      .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+      .kpi-note { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+      .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+      .section-title { margin: 0; font-size: 16px; font-weight: 700; }
+      .section-desc { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); }
+      .two-col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+      @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+      .control-panel {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .kind-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+      .slider-group label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+      .slider-group input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+      .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+      .stat-k { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .stat-v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+      .chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px; }
+      .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+      .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+      .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+      .attack-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .console-box {
+        background: #0c1816;
+        color: #d1fae5;
+        border-radius: var(--r-md);
+        padding: 12px 14px;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 14px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+      th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); font-weight: 700; }
+      tr:last-child td { border-bottom: none; }
+      .num { text-align: right; }
+      .tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+      .tag-ok { background: var(--ok-soft); color: var(--ok); }
+      .tag-bad { background: var(--bad-soft); color: var(--bad); }
+      .tag-accent { background: var(--accent-soft); color: var(--accent); }
+      .kv-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; word-break: break-all; }
+      .kv-row:last-child { border-bottom: none; }
+      .kv-k { color: var(--ink-2); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="wordmark">OrbitSpread</span>
+          <span class="brand-sub">Stellar Soroban Option-Spread Clearinghouse &amp; AI Agent Firewall</span>
+        </div>
+        <div class="pills tabular">
+          <a id="stellar-pill" class="pill pill-ok" href="https://stellar.expert/explorer/testnet" target="_blank" rel="noreferrer">
+            Stellar Testnet (P30): checking...
+          </a>
+          <span class="pill pill-accent">100% SAC Collateralized · 0 Floats</span>
+          <button id="refresh-btn" type="button" class="btn btn-primary">Refresh Soroban RPC</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpi-grid tabular">
+        <div class="card">
+          <div class="kpi-label">Collateral Conservation</div>
+          <div class="kpi-val" style="color: var(--ok)">100.0% Locked</div>
+          <div class="kpi-note">0 Bad Debt · Exact 1-Stroop Conservation</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">AI Agent Risk Guards</div>
+          <div class="kpi-val" style="color: var(--accent)">6 / 6 On-Chain</div>
+          <div class="kpi-note">Per-Trade · Total Spend · Loss BPS · Expiry</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Quote Front-Run Shield</div>
+          <div class="kpi-val">SHA-256</div>
+          <div class="kpi-note">Native Soroban Host Commit-Reveal</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Soroban Testnet Contract</div>
+          <div id="kpi-contract" class="kpi-val mono" style="font-size: 14px; margin-top: 10px">--</div>
+          <div id="kpi-ledger" class="kpi-note">Stellar Protocol 30</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Interactive Bounded Option-Spread Builder &amp; SHA-256 Commit-Reveal</h2>
+          <span id="builder-status" class="pill pill-ok tabular">100% SAC Margin Covered</span>
+        </div>
+        <p class="section-desc">
+          Design a capped Call Spread, Put Spread, or Binary Event Option in real time. Both Buyer premium and Writer
+          residual margin lock atomically in Stellar SAC tokens—plus live WebCrypto <span class="mono">SHA-256</span>
+          quote commitment matching Soroban <span class="mono">env.crypto().sha256</span>.
+        </p>
+
+        <div class="two-col">
+          <div class="control-panel tabular">
+            <div class="kind-tabs">
+              <button type="button" class="btn btn-active" data-kind="0">Call Spread</button>
+              <button type="button" class="btn" data-kind="1">Put Spread</button>
+              <button type="button" class="btn" data-kind="2">Binary Event Call</button>
+            </div>
+            <div class="slider-group">
+              <label for="s-klo"><span>Lower Strike K_low (% of Spot)</span><span id="v-klo">100%</span></label>
+              <input id="s-klo" type="range" min="80" max="115" step="1" value="100" />
+            </div>
+            <div class="slider-group">
+              <label for="s-width"><span>Spread Width (K_high - K_low %)</span><span id="v-width">20%</span></label>
+              <input id="s-width" type="range" min="5" max="35" step="1" value="20" />
+            </div>
+            <div class="slider-group">
+              <label for="s-vol"><span>Implied Volatility (Annualized)</span><span id="v-vol">65%</span></label>
+              <input id="s-vol" type="range" min="25" max="120" step="5" value="65" />
+            </div>
+            <div class="slider-group">
+              <label for="s-dte"><span>Days to Expiry (DTE)</span><span id="v-dte">14d</span></label>
+              <input id="s-dte" type="range" min="1" max="45" step="1" value="14" />
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-k">Buyer Premium (Max Loss)</div>
+                <div id="st-prem" class="stat-v">--</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Writer Margin Locked</div>
+                <div id="st-wmargin" class="stat-v">--</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Max Payoff (100% Locked)</div>
+                <div id="st-maxpay" class="stat-v" style="color: var(--ok)">--</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">Max Buyer Net ROI</div>
+                <div id="st-roi" class="stat-v" style="color: var(--accent)">--</div>
+              </div>
+            </div>
+            <div id="sha-box" class="console-box mono" style="margin-bottom: 0; font-size: 11px;">
+              SHA-256 Commit Hash: computing...
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="payoff-svg" viewBox="0 0 640 315" width="100%" height="315" role="img" aria-label="Option spread payoff"></svg>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--ok)"></span>Buyer Net PnL (Capped Loss &amp; Gain)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--bad)"></span>Writer Net PnL (Pre-Collateralized)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--accent)"></span>Current Spot Reference</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="two-col">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">On-Chain AI Agent Delegation Firewall Simulator</h2>
+            <span class="pill pill-accent">Bit-Identical Soroban i128</span>
+          </div>
+          <p class="section-desc">
+            Click any autonomous agent execution scenario to verify how <span class="mono">contracts/orbitspread/src/lib.rs</span>
+            enforces per-trade caps, cumulative spend budgets, equity loss limits, expiry ledgers, and instant owner revocation.
+          </p>
+          <div id="attack-btns" class="attack-btns"></div>
+          <div id="fw-console" class="console-box mono">Select an agent scenario above...</div>
+          <div class="table-wrap">
+            <table class="tabular">
+              <thead>
+                <tr>
+                  <th>Agent Scenario</th>
+                  <th class="num">Prem</th>
+                  <th>Verdict</th>
+                  <th class="num">OrbitError</th>
+                </tr>
+              </thead>
+              <tbody id="fw-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Live Stellar Testnet (Protocol 30) Proof</h2>
+            <span id="net-badge" class="pill pill-accent">Soroban WASM</span>
+          </div>
+          <p class="section-desc">
+            Native Rust <span class="mono">soroban-sdk 30.0.0</span> (<span class="mono">wasm32v1-none</span>) deployed on
+            Stellar Testnet with real SAC token transfers, delegated agent execution, and deterministic expiry settlement.
+          </p>
+          <div id="testnet-kv" class="tabular"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Live Multi-Asset Bounded Spread Matrix (100% SAC Coverage)</h2>
+          <span id="feed-status" class="pill tabular">Loaded snapshot</span>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Spread Type</th>
+                <th class="num">Spot USD</th>
+                <th class="num">Strikes [K_lo, K_hi]</th>
+                <th class="num">DTE / IV</th>
+                <th class="num">Buyer Prem</th>
+                <th class="num">Writer Margin</th>
+                <th class="num">Max ROI</th>
+                <th>SAC Coverage</th>
+              </tr>
+            </thead>
+            <tbody id="spreads-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const SCALE = 10_000_000n;
+      const BPS = 10_000n;
+      let activeKind = 0;
+      let snapshot = null;
+
+      const OFFLINE_FALLBACK = {
+        stellar_testnet: {
+          protocol_version: 30,
+          ledger_sequence: 6240900,
+          contract_id: "CDMZRWLHYE6OS6WLZ6COVB2Z34VGR2HZLN6CQK7RCORLVRK22IRFTSMR",
+          sac_token: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          deploy_tx: "f2fff3083005a04d708ead014bb2e6d0a602abd6053728932c9480d0263a1e4e",
+          open_tx: "dd075733a8beca83389f7b4c1fd0d2273c557ee810271b0281f4127a934a6984",
+          settle_tx: "79fa805758a6f20d29a1109d091752c1f621e6f89e0fbefe22a76c2f2e2642ea",
+        },
+        live_spreads: [
+          { asset: "XLM", kind_name: "CALL_SPREAD", spot: 0.25, strike_low: 0.25, strike_high: 0.3125, days_to_expiry: 14, annual_vol_pct: 65, premium_usd: 158.2, writer_margin_usd: 466.8, max_buyer_roi_pct: 295.1, collateral_coverage_pct: 100 },
+          { asset: "SOL", kind_name: "PUT_SPREAD", spot: 58.0, strike_low: 46.4, strike_high: 58.0, days_to_expiry: 7, annual_vol_pct: 72, premium_usd: 221.4, writer_margin_usd: 938.6, max_buyer_roi_pct: 423.9, collateral_coverage_pct: 100 },
+        ],
+      };
+
+      function el(tag, cls, txt) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (txt !== undefined && txt !== null) n.textContent = String(txt);
+        return n;
+      }
+
+      function shortId(s) {
+        if (!s || s.length <= 16) return s || "--";
+        return `${s.slice(0, 8)}...${s.slice(-6)}`;
+      }
+
+      function erf(x) {
+        const s = x >= 0 ? 1 : -1;
+        const ax = Math.abs(x);
+        const t = 1 / (1 + 0.3275911 * ax);
+        const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+        return s * y;
+      }
+      function ncdf(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+      function bsCall(s, k, t, v) {
+        const st = Math.sqrt(t);
+        const d1 = (Math.log(s / k) + (0.04 + 0.5 * v * v) * t) / (v * st);
+        const d2 = d1 - v * st;
+        return Math.max(0, s * ncdf(d1) - k * Math.exp(-0.04 * t) * ncdf(d2));
+      }
+      function bsPut(s, k, t, v) {
+        return Math.max(0, bsCall(s, k, t, v) - s + k * Math.exp(-0.04 * t));
+      }
+
+      function writeI128BE(view, offset, val) {
+        const mask64 = (1n << 64n) - 1n;
+        const hi = (val >> 64n) & mask64;
+        const lo = val & mask64;
+        view.setBigUint64(offset, hi, false);
+        view.setBigUint64(offset + 8, lo, false);
+      }
+
+      async function updateQuoteHash(assetId, kind, kLo, kHi, contracts, prem) {
+        try {
+          // Bit-exact 112-byte big-endian payload matching Soroban `compute_quote_hash` & Python
+          const buf = new ArrayBuffer(112);
+          const view = new DataView(buf);
+          const bytes = new Uint8Array(buf);
+          const kLoE7 = BigInt(Math.round(kLo * 1e7));
+          const kHiE7 = BigInt(Math.round(kHi * 1e7));
+          const cE7 = BigInt(Math.round(contracts * 1e7));
+          const pE7 = BigInt(Math.round(prem * 1e7));
+          const expiryTs = 1797286400n;
+          view.setUint32(0, assetId, false);
+          view.setUint32(4, kind, false);
+          writeI128BE(view, 8, kLoE7);
+          writeI128BE(view, 24, kHiE7);
+          writeI128BE(view, 40, cE7);
+          writeI128BE(view, 56, pE7);
+          view.setBigUint64(72, expiryTs, false);
+          bytes.fill(0x42, 80, 112); // deterministic demo salt matching unit test vector
+          const digest = await crypto.subtle.digest("SHA-256", buf);
+          const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+          document.getElementById("sha-box").textContent = `Soroban 112B SHA-256 Commit: 0x${hex}`;
+        } catch (_) {
+          document.getElementById("sha-box").textContent = "SHA-256 Commit: WebCrypto requires HTTPS/localhost";
+        }
+      }
+
+      function updateBuilder() {
+        const spot = 100;
+        const contracts = 100;
+        const kLoPct = Number(document.getElementById("s-klo").value);
+        const widthPct = Number(document.getElementById("s-width").value);
+        const vol = Number(document.getElementById("s-vol").value) / 100;
+        const dte = Number(document.getElementById("s-dte").value);
+
+        document.getElementById("v-klo").textContent = `${kLoPct}%`;
+        document.getElementById("v-width").textContent = `${widthPct}%`;
+        document.getElementById("v-vol").textContent = `${Math.round(vol * 100)}%`;
+        document.getElementById("v-dte").textContent = `${dte}d`;
+
+        const kLo = spot * (kLoPct / 100);
+        const kHi = kLo + spot * (widthPct / 100);
+        const width = kHi - kLo;
+        const maxPay = width * contracts;
+        const t = Math.max(dte, 0.01) / 365;
+
+        let unitPrem = 0;
+        const floorP = Math.min(1e-6, width * 0.5);
+        if (activeKind === 0) unitPrem = Math.min(width * 0.96, Math.max(floorP, bsCall(spot, kLo, t, vol) - bsCall(spot, kHi, t, vol)));
+        else if (activeKind === 1) unitPrem = Math.min(width * 0.96, Math.max(floorP, bsPut(spot, kHi, t, vol) - bsPut(spot, kLo, t, vol)));
+        else {
+          const st = Math.sqrt(t);
+          const d2 = (Math.log(spot / kLo) + (0.04 - 0.5 * vol * vol) * t) / (vol * st);
+          const digP = Math.min(0.99, Math.max(0.01, Math.exp(-0.04 * t) * ncdf(d2)));
+          unitPrem = Math.min(width * 0.96, Math.max(floorP, width * digP));
+        }
+        const prem = unitPrem * contracts;
+        const wMargin = Math.max(0, maxPay - prem);
+        const roi = ((maxPay - prem) / prem) * 100;
+
+        document.getElementById("st-prem").textContent = `$${prem.toFixed(0)}`;
+        document.getElementById("st-wmargin").textContent = `$${wMargin.toFixed(0)}`;
+        document.getElementById("st-maxpay").textContent = `$${maxPay.toFixed(0)}`;
+        document.getElementById("st-roi").textContent = `+${roi.toFixed(0)}%`;
+
+        drawPayoffSvg(spot, kLo, kHi, contracts, prem, maxPay);
+        void updateQuoteHash(0, activeKind, kLo, kHi, contracts, prem);
+      }
+
+      function drawPayoffSvg(spot, kLo, kHi, contracts, prem, maxPay) {
+        const svg = document.getElementById("payoff-svg");
+        const ns = "http://www.w3.org/2000/svg";
+        svg.replaceChildren();
+
+        const W = 640, H = 315, padL = 56, padR = 18, padT = 18, padB = 34;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const xMin = 65, xMax = 155;
+        const yAbs = Math.max(maxPay, 1200);
+        const yMin = -yAbs, yMax = yAbs;
+        const sx = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y) => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+        const add = (tag, attrs, txt) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          if (txt !== undefined) n.textContent = String(txt);
+          svg.appendChild(n);
+          return n;
+        };
+
+        const defs = add("defs", {});
+        const cp = document.createElementNS(ns, "clipPath");
+        cp.setAttribute("id", "plot-clip");
+        const cr = document.createElementNS(ns, "rect");
+        cr.setAttribute("x", padL); cr.setAttribute("y", padT);
+        cr.setAttribute("width", plotW); cr.setAttribute("height", plotH);
+        cp.appendChild(cr);
+        defs.appendChild(cp);
+
+        for (const frac of [-1, -0.5, 0, 0.5, 1]) {
+          const yv = frac * yAbs;
+          const yp = sy(yv);
+          add("line", { x1: padL, x2: W - padR, y1: yp, y2: yp, stroke: frac === 0 ? "#647c77" : "#e2eae7", "stroke-width": frac === 0 ? 1.5 : 1 });
+          add("text", { x: padL - 8, y: yp + 4, "text-anchor": "end", fill: "#647c77", "font-size": 11 }, `${yv >= 0 ? "+" : ""}$${Math.round(yv)}`);
+        }
+        for (const xv of [70, 85, 100, 115, 130, 145]) {
+          const xp = sx(xv);
+          add("line", { x1: xp, x2: xp, y1: padT, y2: H - padB, stroke: xv === 100 ? "#0f766e" : "#eef4f2", "stroke-dasharray": xv === 100 ? "4,4" : "" });
+          add("text", { x: xp, y: H - 12, "text-anchor": "middle", fill: "#647c77", "font-size": 11 }, `$${xv}`);
+        }
+
+        const buyerPts = [], writerPts = [];
+        for (let x = xMin; x <= xMax; x += 1) {
+          let pay = 0;
+          if (activeKind === 0) pay = Math.max(0, Math.min(kHi - kLo, x - kLo)) * contracts;
+          else if (activeKind === 1) pay = Math.max(0, Math.min(kHi - kLo, kHi - x)) * contracts;
+          else pay = x >= kLo ? maxPay : 0;
+          const bNet = pay - prem;
+          const wNet = -bNet;
+          buyerPts.push(`${sx(x).toFixed(1)},${sy(bNet).toFixed(1)}`);
+          writerPts.push(`${sx(x).toFixed(1)},${sy(wNet).toFixed(1)}`);
+        }
+        const g = add("g", { "clip-path": "url(#plot-clip)" });
+        const mkPath = (pts, stroke, dash) => {
+          const p = document.createElementNS(ns, "polyline");
+          p.setAttribute("points", pts.join(" "));
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", stroke);
+          p.setAttribute("stroke-width", "2.6");
+          if (dash) p.setAttribute("stroke-dasharray", dash);
+          g.appendChild(p);
+        };
+        mkPath(writerPts, "#be123c", "6,4");
+        mkPath(buyerPts, "#15803d", "");
+      }
+
+      function evalSorobanAgentFirewall({ active, maxPerTrade, maxTotal, spent, maxLossBps, expiryLedger, buyerEq, prem, maxPay, ledger, paused }) {
+        if (paused) return { ok: false, code: 3, name: "Paused" };
+        if (prem <= 0n || maxPay <= 0n) return { ok: false, code: 4, name: "InvalidAmount" };
+        if (prem >= maxPay) return { ok: false, code: 6, name: "InvalidPremium" };
+        if (buyerEq < prem) return { ok: false, code: 9, name: "InsufficientCollateral" };
+        if (prem * BPS > maxPay * 9500n) return { ok: false, code: 6, name: "InvalidPremium" };
+        if (!active) return { ok: false, code: 10, name: "AgentNotAuthorized" };
+        if (ledger > expiryLedger) return { ok: false, code: 11, name: "AgentExpired" };
+        if (prem > maxPerTrade) return { ok: false, code: 12, name: "AgentPerTradeCapExceeded" };
+        const newSpent = spent + prem;
+        if (newSpent > maxTotal) return { ok: false, code: 13, name: "AgentTotalSpendExceeded" };
+        const effEq = buyerEq + spent;
+        const maxCumLoss = (effEq * maxLossBps) / BPS;
+        if (newSpent > maxCumLoss) return { ok: false, code: 14, name: "AgentMaxLossBpsExceeded" };
+        return { ok: true, code: 0, name: "OK" };
+      }
+
+      function renderAgentSimulator() {
+        const scenarios = [
+          { label: "Valid Bounded Hedge ($350)", args: { active: true, maxPerTrade: 500n * SCALE, maxTotal: 900n * SCALE, spent: 450n * SCALE, maxLossBps: 800n, expiryLedger: 1500n, buyerEq: 10000n * SCALE, prem: 350n * SCALE, maxPay: 2000n * SCALE, ledger: 1200n, paused: false } },
+          { label: "Attack 1: Per-Trade Cap ($600)", args: { active: true, maxPerTrade: 500n * SCALE, maxTotal: 900n * SCALE, spent: 450n * SCALE, maxLossBps: 800n, expiryLedger: 1500n, buyerEq: 10000n * SCALE, prem: 600n * SCALE, maxPay: 2000n * SCALE, ledger: 1200n, paused: false } },
+          { label: "Attack 2: Total Spend ($450+$460)", args: { active: true, maxPerTrade: 500n * SCALE, maxTotal: 900n * SCALE, spent: 450n * SCALE, maxLossBps: 800n, expiryLedger: 1500n, buyerEq: 10000n * SCALE, prem: 460n * SCALE, maxPay: 2000n * SCALE, ledger: 1200n, paused: false } },
+          { label: "Attack 3: Expired Session (#1501)", args: { active: true, maxPerTrade: 500n * SCALE, maxTotal: 900n * SCALE, spent: 450n * SCALE, maxLossBps: 800n, expiryLedger: 1500n, buyerEq: 10000n * SCALE, prem: 200n * SCALE, maxPay: 2000n * SCALE, ledger: 1501n, paused: false } },
+          { label: "Attack 4: Revoked Agent Key", args: { active: false, maxPerTrade: 500n * SCALE, maxTotal: 900n * SCALE, spent: 0n, maxLossBps: 800n, expiryLedger: 1500n, buyerEq: 10000n * SCALE, prem: 200n * SCALE, maxPay: 2000n * SCALE, ledger: 1200n, paused: false } },
+          { label: "Attack 5: Smurfing Loss > 8%", args: { active: true, maxPerTrade: 1000n * SCALE, maxTotal: 2000n * SCALE, spent: 450n * SCALE, maxLossBps: 800n, expiryLedger: 1500n, buyerEq: 10000n * SCALE, prem: 400n * SCALE, maxPay: 2000n * SCALE, ledger: 1200n, paused: false } },
+        ];
+        const btnWrap = document.getElementById("attack-btns");
+        const tbody = document.getElementById("fw-body");
+        const consoleEl = document.getElementById("fw-console");
+        btnWrap.replaceChildren();
+        tbody.replaceChildren();
+
+        const runOne = (sc) => {
+          const r = evalSorobanAgentFirewall(sc.args);
+          consoleEl.textContent =
+            `Soroban::open_spread(agent) -> ${sc.label}\n` +
+            `  Premium: $${Number(sc.args.prem / SCALE)} | PerTradeCap: $${Number(sc.args.maxPerTrade / SCALE)} | Spent: $${Number(sc.args.spent / SCALE)}/$${Number(sc.args.maxTotal / SCALE)} | Ledger: ${sc.args.ledger}/${sc.args.expiryLedger}\n` +
+            `  Verdict: ${r.ok ? "PASSED (OK · SAC margin locked)" : `ABORT OrbitError::${r.name} (code ${r.code})`}`;
+        };
+
+        scenarios.forEach((sc, idx) => {
+          const r = evalSorobanAgentFirewall(sc.args);
+          const btn = el("button", "btn", sc.label);
+          btn.type = "button";
+          btn.addEventListener("click", () => runOne(sc));
+          btnWrap.appendChild(btn);
+
+          const tr = document.createElement("tr");
+          tr.appendChild(el("td", "", sc.label));
+          tr.appendChild(el("td", "num", `$${Number(sc.args.prem / SCALE)}`));
+          const vTd = document.createElement("td");
+          vTd.appendChild(el("span", r.ok ? "tag tag-ok" : "tag tag-bad", r.ok ? "PASSED" : "BLOCKED"));
+          tr.appendChild(vTd);
+          tr.appendChild(el("td", "num mono", r.ok ? "OK (0)" : `${r.name} (${r.code})`));
+          tbody.appendChild(tr);
+          if (idx === 1) runOne(sc);
+        });
+      }
+
+      function renderTestnetProof() {
+        const st = (snapshot && snapshot.stellar_testnet) || {};
+        const cid = st.contract_id || "PENDING_TESTNET_DEPLOY";
+        const isLive = Boolean(cid && cid !== "PENDING_TESTNET_DEPLOY");
+        document.getElementById("kpi-contract").textContent = isLive ? shortId(cid) : "WASM Ready";
+        const badge = document.getElementById("net-badge");
+        const pill = document.getElementById("stellar-pill");
+        if (isLive) {
+          badge.className = "pill pill-ok";
+          badge.textContent = "Live on Stellar Testnet";
+          pill.href = `https://stellar.expert/explorer/testnet/contract/${cid}`;
+        } else {
+          badge.className = "pill pill-accent";
+          badge.textContent = "Protocol 30 WASM Ready";
+        }
+        const box = document.getElementById("testnet-kv");
+        box.replaceChildren();
+        const items = [
+          ["Network", `Stellar Testnet (Protocol ${st.protocol_version || 30})`, null],
+          ["Soroban Contract ID", isLive ? shortId(cid) : cid, isLive ? `https://stellar.expert/explorer/testnet/contract/${cid}` : null],
+          ["Collateral SAC Token", st.sac_token ? shortId(st.sac_token) : "--", st.sac_token ? `https://stellar.expert/explorer/testnet/contract/${st.sac_token}` : null],
+          ["Deploy Tx", st.deploy_tx ? shortId(st.deploy_tx) : "--", st.deploy_tx ? `https://stellar.expert/explorer/testnet/tx/${st.deploy_tx}` : null],
+          ["Agent Open Spread Tx", st.open_tx ? shortId(st.open_tx) : "--", st.open_tx ? `https://stellar.expert/explorer/testnet/tx/${st.open_tx}` : null],
+          ["Oracle Settle Tx", st.settle_tx ? shortId(st.settle_tx) : "--", st.settle_tx ? `https://stellar.expert/explorer/testnet/tx/${st.settle_tx}` : null],
+          ["Settlement Math", "Pure i128 Stroops (1e7, 0 floats)", null],
+        ];
+        for (const [k, v, href] of items) {
+          const row = el("div", "kv-row");
+          row.appendChild(el("span", "kv-k", k));
+          if (href) {
+            const a = el("a", "mono", v);
+            a.href = href; a.target = "_blank"; a.rel = "noreferrer"; a.style.color = "var(--accent)";
+            row.appendChild(a);
+          } else {
+            row.appendChild(el("span", "mono", v));
+          }
+          box.appendChild(row);
+        }
+      }
+
+      function renderSpreadsTable() {
+        const tbody = document.getElementById("spreads-body");
+        tbody.replaceChildren();
+        const rows = (snapshot && snapshot.live_spreads) || [];
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+          tr.appendChild(el("td", "mono", r.asset));
+          const kTd = document.createElement("td");
+          kTd.appendChild(el("span", "tag tag-accent", r.kind_name));
+          tr.appendChild(kTd);
+          tr.appendChild(el("td", "num", `$${Number(r.spot).toLocaleString()}`));
+          tr.appendChild(el("td", "num mono", `[${r.strike_low}, ${r.strike_high}]`));
+          tr.appendChild(el("td", "num", `${r.days_to_expiry}d / ${r.annual_vol_pct}%`));
+          tr.appendChild(el("td", "num", `$${Number(r.premium_usd).toFixed(2)}`));
+          tr.appendChild(el("td", "num", `$${Number(r.writer_margin_usd).toFixed(2)}`));
+          const roiTd = el("td", "num", `+${Number(r.max_buyer_roi_pct).toFixed(0)}%`);
+          roiTd.style.color = "var(--ok)";
+          tr.appendChild(roiTd);
+          const covTd = document.createElement("td");
+          covTd.appendChild(el("span", "tag tag-ok", "100% LOCKED"));
+          tr.appendChild(covTd);
+          tbody.appendChild(tr);
+        }
+      }
+
+      let snapshotLoaded = false;
+
+      async function probeSorobanRpc() {
+        const pill = document.getElementById("stellar-pill");
+        const note = document.getElementById("kpi-ledger");
+        const status = document.getElementById("feed-status");
+        try {
+          const r = await fetch("https://soroban-testnet.stellar.org", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLatestLedger" }),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const j = await r.json();
+          if (j && j.result && j.result.sequence) {
+            pill.textContent = `Stellar Testnet (P${j.result.protocolVersion}): #${Number(j.result.sequence).toLocaleString()}`;
+            note.textContent = `Live Soroban Ledger #${Number(j.result.sequence).toLocaleString()}`;
+            if (snapshotLoaded) status.textContent = "Soroban Testnet RPC synced";
+          }
+        } catch (_) {
+          const seq = snapshot && snapshot.stellar_testnet && snapshot.stellar_testnet.ledger_sequence;
+          pill.textContent = seq ? `Stellar Testnet (P30): #${Number(seq).toLocaleString()}` : "Stellar Testnet: Snapshot";
+        }
+      }
+
+      async function init() {
+        renderAgentSimulator();
+        updateBuilder();
+        try {
+          const resp = await fetch("./data/orbitspread_live_snapshot.json");
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          snapshot = await resp.json();
+          snapshotLoaded = true;
+        } catch (_) {
+          snapshot = OFFLINE_FALLBACK;
+          snapshotLoaded = false;
+          document.getElementById("feed-status").textContent = "Embedded offline snapshot";
+        }
+        renderTestnetProof();
+        renderSpreadsTable();
+        await probeSorobanRpc();
+      }
+
+      document.querySelectorAll(".kind-tabs button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".kind-tabs button").forEach((x) => x.classList.remove("btn-active"));
+          b.classList.add("btn-active");
+          activeKind = Number(b.dataset.kind);
+          updateBuilder();
+        });
+      });
+      ["s-klo", "s-width", "s-vol", "s-dte"].forEach((id) =>
+        document.getElementById(id).addEventListener("input", updateBuilder)
+      );
+      document.getElementById("refresh-btn").addEventListener("click", () => void probeSorobanRpc());
+
+      void init();
+    </script>
+  </body>
+</html>

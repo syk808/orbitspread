@@ -1,0 +1,265 @@
+{
+  "generated_at": 1797229354,
+  "stellar_testnet": {
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "protocol_version": 30,
+    "ledger_sequence": 6241139,
+    "reachable": true,
+    "contract_id": "CDMZRWLHYE6OS6WLZ6COVB2Z34VGR2HZLN6CQK7RCORLVRK22IRFTSMR",
+    "sac_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "deploy_tx": "f2fff3083005a04d708ead014bb2e6d0a602abd6053728932c9480d0263a1e4e",
+    "open_tx": "dd075733a8beca83389f7b4c1fd0d2273c557ee810271b0281f4127a934a6984",
+    "settle_tx": "79fa805758a6f20d29a1109d091752c1f621e6f89e0fbefe22a76c2f2e2642ea"
+  },
+  "primary_spread": {
+    "option_kind": 0,
+    "kind_name": "CALL_SPREAD",
+    "spot": 0.1234,
+    "strike_low": 0.1234,
+    "strike_high": 0.15425,
+    "contracts": 10000.0,
+    "days_to_expiry": 14.0,
+    "annual_vol_pct": 57.4,
+    "premium_usd": 54.8028,
+    "writer_margin_usd": 253.6972,
+    "max_payoff_usd": 308.5,
+    "max_buyer_roi_pct": 462.9,
+    "delta": 5001.0717,
+    "breakeven": 0.12888,
+    "asset": "XLM",
+    "change_24h_pct": -0.64,
+    "collateral_coverage_pct": 100.0
+  },
+  "payoff_curve": [
+    {
+      "spot": 0.0802,
+      "shock_pct": -35.0,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.0856,
+      "shock_pct": -30.6,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.091,
+      "shock_pct": -26.2,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.0964,
+      "shock_pct": -21.9,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.1018,
+      "shock_pct": -17.5,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.1072,
+      "shock_pct": -13.1,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.1126,
+      "shock_pct": -8.7,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.118,
+      "shock_pct": -4.4,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.1234,
+      "shock_pct": 0.0,
+      "buyer_net_usd": -54.8,
+      "writer_net_usd": 54.8
+    },
+    {
+      "spot": 0.1288,
+      "shock_pct": 4.4,
+      "buyer_net_usd": -0.81,
+      "writer_net_usd": 0.81
+    },
+    {
+      "spot": 0.1342,
+      "shock_pct": 8.8,
+      "buyer_net_usd": 53.17,
+      "writer_net_usd": -53.17
+    },
+    {
+      "spot": 0.1396,
+      "shock_pct": 13.1,
+      "buyer_net_usd": 107.16,
+      "writer_net_usd": -107.16
+    },
+    {
+      "spot": 0.145,
+      "shock_pct": 17.5,
+      "buyer_net_usd": 161.15,
+      "writer_net_usd": -161.15
+    },
+    {
+      "spot": 0.1504,
+      "shock_pct": 21.9,
+      "buyer_net_usd": 215.14,
+      "writer_net_usd": -215.14
+    },
+    {
+      "spot": 0.1558,
+      "shock_pct": 26.2,
+      "buyer_net_usd": 253.7,
+      "writer_net_usd": -253.7
+    },
+    {
+      "spot": 0.1612,
+      "shock_pct": 30.6,
+      "buyer_net_usd": 253.7,
+      "writer_net_usd": -253.7
+    },
+    {
+      "spot": 0.1666,
+      "shock_pct": 35.0,
+      "buyer_net_usd": 253.7,
+      "writer_net_usd": -253.7
+    }
+  ],
+  "live_spreads": [
+    {
+      "option_kind": 0,
+      "kind_name": "CALL_SPREAD",
+      "spot": 0.1234,
+      "strike_low": 0.1234,
+      "strike_high": 0.15425,
+      "contracts": 10000.0,
+      "days_to_expiry": 14.0,
+      "annual_vol_pct": 57.4,
+      "premium_usd": 54.8028,
+      "writer_margin_usd": 253.6972,
+      "max_payoff_usd": 308.5,
+      "max_buyer_roi_pct": 462.9,
+      "delta": 5001.0717,
+      "breakeven": 0.12888,
+      "asset": "XLM",
+      "change_24h_pct": -0.64,
+      "collateral_coverage_pct": 100.0
+    },
+    {
+      "option_kind": 1,
+      "kind_name": "PUT_SPREAD",
+      "spot": 58.16,
+      "strike_low": 46.528,
+      "strike_high": 58.16,
+      "contracts": 100.0,
+      "days_to_expiry": 7.0,
+      "annual_vol_pct": 35.0,
+      "premium_usd": 110.1917,
+      "writer_margin_usd": 1053.0083,
+      "max_payoff_usd": 1163.2,
+      "max_buyer_roi_pct": 955.6,
+      "delta": -48.402,
+      "breakeven": 57.058083,
+      "asset": "SOL",
+      "change_24h_pct": 0.09,
+      "collateral_coverage_pct": 100.0
+    },
+    {
+      "option_kind": 2,
+      "kind_name": "BINARY_CALL",
+      "spot": 1484.49,
+      "strike_low": 1558.7145,
+      "strike_high": 1707.1635,
+      "contracts": 10.0,
+      "days_to_expiry": 7.0,
+      "annual_vol_pct": 35.0,
+      "premium_usd": 229.9913,
+      "writer_margin_usd": 1254.4987,
+      "max_payoff_usd": 1484.49,
+      "max_buyer_roi_pct": 545.5,
+      "delta": 4.9135,
+      "breakeven": 1558.7145,
+      "asset": "ETH",
+      "change_24h_pct": -0.48,
+      "collateral_coverage_pct": 100.0
+    },
+    {
+      "option_kind": 0,
+      "kind_name": "CALL_SPREAD",
+      "spot": 47525.81,
+      "strike_low": 47525.81,
+      "strike_high": 53228.9072,
+      "contracts": 0.5,
+      "days_to_expiry": 14.0,
+      "annual_vol_pct": 39.4,
+      "premium_usd": 685.3681,
+      "writer_margin_usd": 2166.1805,
+      "max_payoff_usd": 2851.5486,
+      "max_buyer_roi_pct": 316.1,
+      "delta": 0.222,
+      "breakeven": 48896.546147,
+      "asset": "BTC",
+      "change_24h_pct": -2.15,
+      "collateral_coverage_pct": 100.0
+    }
+  ],
+  "agent_firewall_matrix": [
+    {
+      "scenario": "Valid Bounded Agent Hedge (350 <= 8% cum cap)",
+      "premium_usd": 350.0,
+      "max_payoff_usd": 2000.0,
+      "status": "PASSED",
+      "error_code": 0,
+      "error_name": "OK"
+    },
+    {
+      "scenario": "Attack 1: Per-Trade Cap Breach (600 > 500)",
+      "premium_usd": 600.0,
+      "max_payoff_usd": 2000.0,
+      "status": "BLOCKED",
+      "error_code": 12,
+      "error_name": "AgentPerTradeCapExceeded"
+    },
+    {
+      "scenario": "Attack 2: Cumulative Spend Cap (450+460 > 900)",
+      "premium_usd": 460.0,
+      "max_payoff_usd": 2000.0,
+      "status": "BLOCKED",
+      "error_code": 13,
+      "error_name": "AgentTotalSpendExceeded"
+    },
+    {
+      "scenario": "Attack 3: Expired Agent Session (Ledger 1501)",
+      "premium_usd": 200.0,
+      "max_payoff_usd": 2000.0,
+      "status": "BLOCKED",
+      "error_code": 11,
+      "error_name": "AgentExpired"
+    },
+    {
+      "scenario": "Attack 4: Revoked Agent Execution Attempt",
+      "premium_usd": 200.0,
+      "max_payoff_usd": 2000.0,
+      "status": "BLOCKED",
+      "error_code": 10,
+      "error_name": "AgentNotAuthorized"
+    },
+    {
+      "scenario": "Attack 5: Smurfing / Loss BPS (450+400 > 8%)",
+      "premium_usd": 400.0,
+      "max_payoff_usd": 2000.0,
+      "status": "BLOCKED",
+      "error_code": 14,
+      "error_name": "AgentMaxLossBpsExceeded"
+    }
+  ]
+}
