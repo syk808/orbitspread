@@ -45,8 +45,9 @@ jobs:
         run: ruff check orbitspread_engine tests
       - name: Run parity, conservation & agent firewall tests
         run: pytest -v
-      - name: Run deterministic benchmark CLI & verify snapshot JSON
+      - name: Run deterministic benchmark CLI, offline verifier & verify snapshot JSON
         run: |
+          orbitspread-verify --offline
           orbitspread-sim
           test -s docs/data/orbitspread_live_snapshot.json
 

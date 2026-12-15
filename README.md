@@ -24,9 +24,9 @@ OrbitSpread is a **100% fully-collateralized capped option-spread clearinghouse*
    - **Zero-Insolvency 100% Collateral Conservation (`i128` stroops, 0 floats)**: Every capped spread (`[K_low, K_high]`) locks `premium_e7` from the buyer and `max_payoff_e7 - premium_e7` from the writer inside real Soroban SAC tokens (`token::Client`). At settlement, `buyer_payout + writer_refund == max_payoff_e7` holds to the exact 1 stroop (`10^-7`) — eliminating liquidations and protocol bad debt by construction.
    - **Bounded AI Agent Delegation Firewall (`set_agent_policy` / `revoke_agent`)**: Vault owners delegate strictly bounded option-hedging permissions to autonomous AI agents—enforcing on-chain per-trade cap (`12`), cumulative spend cap (`13`), max equity-at-risk bps cap (`14`), ledger sequence expiry (`11`), and instant owner revocation (`10`).
    - **Native SHA-256 Commit-Reveal Sealed Quotes (`commit_quote`)**: Uses Soroban's host `env.crypto().sha256` to verify revealed spread parameters against pre-committed hashes before matching, mitigating quote front-running.
-2. **Quantitative Option-Spread Pricer & Bit-Exact Parity Engine (`orbitspread_engine/`)**:
-   - Closed-form Black-Scholes Call/Put/Digital spread pricer (`delta`, breakeven, max buyer ROI, writer margin).
-   - Bit-exact Python `i128` mirror of Soroban payoffs, ceiling math, SHA-256 commitments, and all Agent Firewall invariants verified across 300 randomized spreads.
+2. **Quantitative Option-Spread Pricer, Greeks & Live Verifier (`orbitspread_engine/`)**:
+   - Closed-form Black-Scholes Call/Put/Digital spread pricer with analytical Greeks (`delta`, `gamma`, `vega_1pct`, breakeven, risk-neutral `prob_profit_pct`, max buyer ROI, writer margin).
+   - Bit-exact Python `i128` mirror of Soroban payoffs, ceiling math, SHA-256 commitments, and all Agent Firewall invariants verified across 300 randomized spreads, plus zero-secret `orbitspread-verify` live Horizon + Soroban RPC proof verifier.
 3. **Interactive Quantitative Options & Agent Firewall Terminal (`docs/index.html`)**:
    - Instant online/offline SVG `<clipPath>` dual buyer/writer payoff diagram, real-time browser WebCrypto `SHA-256` quote commitment calculator, bit-identical `BigInt` Soroban Agent Firewall simulator, and live Stellar Testnet Protocol 30 ledger telemetry.
 
@@ -39,16 +39,16 @@ OrbitSpread is a **100% fully-collateralized capped option-spread clearinghouse*
 
 ### Prerequisites & Environment Variables
 
-- **Local Demo & Pricer**: Python 3.12+ (no API keys or secrets required; offline fallback included). Optional env var `STELLAR_RPC_URL` (defaults to `https://soroban-testnet.stellar.org`).
+- **Local Demo & Pricer**: Python 3.12+ (no API keys or secrets required; offline fallback included). Optional env vars `STELLAR_RPC_URL` (`https://soroban-testnet.stellar.org`) and `STELLAR_HORIZON_URL` (`https://horizon-testnet.stellar.org`).
 - **Soroban Protocol 30 Contract (Optional)**: Rust `stable` with `wasm32v1-none` target and `stellar-cli` v30.0.1+.
 
-### Single Start Command (Run Tests, Refresh Snapshot & Launch Local Terminal)
+### Single Start Command (Run Tests, Verify Proofs, Refresh Snapshot & Launch Local Terminal)
 
 ```bash
-python -m pip install -e ".[dev]" && pytest -v && orbitspread-sim --out docs/data/orbitspread_live_snapshot.json && python -m http.server 8000 --directory docs
+python -m pip install -e ".[dev]" && pytest -v && orbitspread-verify --offline && orbitspread-sim --out docs/data/orbitspread_live_snapshot.json && python -m http.server 8000 --directory docs
 ```
 
-Then open `http://localhost:8000` (or use the live hosted terminal at https://syk808.github.io/orbitspread/).
+Then open `http://localhost:8000` (or use the live hosted terminal at https://syk808.github.io/orbitspread/). Run `orbitspread-verify` (without `--offline`) anytime to verify live Stellar Testnet Protocol 30 RPC + all 5 confirmed Horizon lifecycle transactions + exact 112B SHA-256 Commit-Reveal parity.
 
 ### Soroban Protocol 30 Contract Tests & WASM Build
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orbitspread-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "OrbitSpread — Stellar Soroban Fully-Collateralized Option-Spread Clearinghouse & AI Agent Delegation Firewall"
 readme = "README.md"
 license = { text = "MIT" }
@@ -21,6 +21,7 @@ dev = [
 
 [project.scripts]
 orbitspread-sim = "orbitspread_engine.simulator:main"
+orbitspread-verify = "orbitspread_engine.verifier:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

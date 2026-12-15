@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
+from orbitspread_engine import verifier as verifier_mod
 from orbitspread_engine.pricer import (
     SCALE,
     AgentPolicyModel,
@@ -14,6 +17,59 @@ from orbitspread_engine.pricer import (
     price_capped_spread,
 )
 from orbitspread_engine.simulator import run_orbitspread_snapshot
+from orbitspread_engine.verifier import EXPECTED_CROSS_LANG_HASH, run_verification
+
+
+def test_spread_greeks_numerical_finite_difference_parity():
+    """Verify analytical Delta, Gamma, Vega (1%) and Win Prob against central finite differences across all 3 spread kinds."""
+    spot, k_lo, k_hi, contracts, dte, vol = 100.0, 95.0, 115.0, 25.0, 21.0, 0.60
+    ds = 0.25
+    dv = 0.002
+    for kind in (0, 1, 2):
+        base = price_capped_spread(kind, spot, k_lo, k_hi, contracts, dte, vol)
+        up_s = price_capped_spread(kind, spot + ds, k_lo, k_hi, contracts, dte, vol)
+        dn_s = price_capped_spread(kind, spot - ds, k_lo, k_hi, contracts, dte, vol)
+        up_v = price_capped_spread(kind, spot, k_lo, k_hi, contracts, dte, vol + dv)
+        dn_v = price_capped_spread(kind, spot, k_lo, k_hi, contracts, dte, vol - dv)
+
+        fd_delta = (up_s["premium_usd"] - dn_s["premium_usd"]) / (2.0 * ds)
+        fd_gamma = (up_s["premium_usd"] - 2.0 * base["premium_usd"] + dn_s["premium_usd"]) / (ds * ds)
+        fd_vega_1pct = ((up_v["premium_usd"] - dn_v["premium_usd"]) / (2.0 * dv)) * 0.01
+
+        assert abs(base["delta"] - fd_delta) < 0.05, f"kind={kind} delta mismatch: {base['delta']} vs {fd_delta}"
+        assert abs(base["gamma"] - fd_gamma) < 0.02, f"kind={kind} gamma mismatch: {base['gamma']} vs {fd_gamma}"
+        assert abs(base["vega_1pct"] - fd_vega_1pct) < 0.05, f"kind={kind} vega mismatch: {base['vega_1pct']} vs {fd_vega_1pct}"
+        assert 0.0 < base["prob_profit_pct"] < 100.0
+
+
+def test_offline_verifier_and_sha256_vector():
+    rep = run_verification(offline=True)
+    assert rep["all_passed"] is True
+    assert rep["sha256_vector"]["computed"] == EXPECTED_CROSS_LANG_HASH
+
+
+def test_pricer_zero_vol_and_negative_vol_guards():
+    p = price_capped_spread(0, 100.0, 95.0, 115.0, 10.0, 7.0, 0.0)
+    assert p["gamma"] == 0.0 and p["vega_1pct"] == 0.0
+    with pytest.raises(ValueError):
+        price_capped_spread(0, 100.0, 95.0, 115.0, 10.0, 7.0, -0.1)
+
+
+def test_verifier_fails_closed_when_horizon_tx_missing(monkeypatch):
+    class _FakeStatus:
+        rpc_url = "https://soroban-testnet.stellar.org"
+        protocol_version = 30
+        ledger_sequence = 6270825
+        reachable = True
+
+    monkeypatch.setattr(verifier_mod, "probe_stellar_testnet", lambda rpc_url="": _FakeStatus())
+    monkeypatch.setattr(
+        verifier_mod,
+        "verify_horizon_txs",
+        lambda horizon_url="": [{"step": "deploy_contract", "tx_hash": "00", "ok": False, "ledger": 0}],
+    )
+    rep = run_verification(offline=False)
+    assert rep["all_passed"] is False
 
 
 def test_exact_soroban_rust_parity_call_put_binary_payoffs():

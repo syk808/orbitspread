@@ -7,7 +7,7 @@ OrbitSpread is a 100% fully-collateralized capped option-spread clearinghouse (C
 ## Repository Layout
 
 - `contracts/orbitspread/src/lib.rs` — Native Soroban Protocol 30 contract (`soroban-sdk 30.0.0`, `wasm32v1-none`, zero floats, pure `i128` stroops).
-- `orbitspread_engine/` — Closed-form Black-Scholes spread pricer (`pricer.py`), live Stellar Testnet + Binance spot feeds (`feeds.py`), and bit-exact Soroban simulator CLI (`simulator.py`).
+- `orbitspread_engine/` — Closed-form Black-Scholes spread pricer & Greeks (`pricer.py`), live Stellar Testnet + Binance spot feeds (`feeds.py`), zero-secret live Horizon/RPC proof verifier (`verifier.py`), and bit-exact Soroban simulator CLI (`simulator.py`).
 - `tests/test_orbitspread.py` — 300-spread exact 1-stroop conservation, cross-language 112B SHA-256 vector parity, and AI Agent Firewall invariant tests.
 - `docs/index.html` — Live interactive options & AI Agent Firewall terminal deployed via GitHub Pages.
 
@@ -23,10 +23,10 @@ OrbitSpread is a 100% fully-collateralized capped option-spread clearinghouse (C
 
 ## How to Run (Single Command)
 
-No API keys or secrets are required (`STELLAR_RPC_URL` optionally defaults to `https://soroban-testnet.stellar.org`).
+No API keys or secrets are required (`STELLAR_RPC_URL` defaults to `https://soroban-testnet.stellar.org`, `STELLAR_HORIZON_URL` defaults to `https://horizon-testnet.stellar.org`).
 
 ```bash
-python -m pip install -e ".[dev]" && pytest -v && orbitspread-sim --out docs/data/orbitspread_live_snapshot.json && python -m http.server 8000 --directory docs
+python -m pip install -e ".[dev]" && pytest -v && orbitspread-verify --offline && orbitspread-sim --out docs/data/orbitspread_live_snapshot.json && python -m http.server 8000 --directory docs
 ```
 
 ## Build & Verify Soroban Protocol 30 Contract

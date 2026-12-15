@@ -1,9 +1,9 @@
 {
-  "generated_at": 1797229354,
+  "generated_at": 1797377793,
   "stellar_testnet": {
     "rpc_url": "https://soroban-testnet.stellar.org",
     "protocol_version": 30,
-    "ledger_sequence": 6241139,
+    "ledger_sequence": 6270827,
     "reachable": true,
     "contract_id": "CDMZRWLHYE6OS6WLZ6COVB2Z34VGR2HZLN6CQK7RCORLVRK22IRFTSMR",
     "sac_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
@@ -14,201 +14,216 @@
   "primary_spread": {
     "option_kind": 0,
     "kind_name": "CALL_SPREAD",
-    "spot": 0.1234,
-    "strike_low": 0.1234,
-    "strike_high": 0.15425,
+    "spot": 0.1169,
+    "strike_low": 0.1169,
+    "strike_high": 0.146125,
     "contracts": 10000.0,
     "days_to_expiry": 14.0,
-    "annual_vol_pct": 57.4,
-    "premium_usd": 54.8028,
-    "writer_margin_usd": 253.6972,
-    "max_payoff_usd": 308.5,
-    "max_buyer_roi_pct": 462.9,
-    "delta": 5001.0717,
-    "breakeven": 0.12888,
+    "annual_vol_pct": 35.0,
+    "premium_usd": 32.8263,
+    "writer_margin_usd": 259.4237,
+    "max_payoff_usd": 292.25,
+    "max_buyer_roi_pct": 790.3,
+    "delta": 5219.0008,
+    "gamma": 494077.059566,
+    "vega_1pct": 0.9064,
+    "prob_profit_pct": 33.9,
+    "breakeven": 0.120183,
     "asset": "XLM",
-    "change_24h_pct": -0.64,
+    "change_24h_pct": -1.85,
     "collateral_coverage_pct": 100.0
   },
   "payoff_curve": [
     {
-      "spot": 0.0802,
+      "spot": 0.076,
       "shock_pct": -35.0,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.0856,
+      "spot": 0.0811,
       "shock_pct": -30.6,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.091,
+      "spot": 0.0862,
       "shock_pct": -26.2,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
+    },
+    {
+      "spot": 0.0913,
+      "shock_pct": -21.9,
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
       "spot": 0.0964,
-      "shock_pct": -21.9,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
-    },
-    {
-      "spot": 0.1018,
       "shock_pct": -17.5,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.1072,
+      "spot": 0.1016,
       "shock_pct": -13.1,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.1126,
+      "spot": 0.1067,
       "shock_pct": -8.7,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.118,
+      "spot": 0.1118,
       "shock_pct": -4.4,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.1234,
+      "spot": 0.1169,
       "shock_pct": 0.0,
-      "buyer_net_usd": -54.8,
-      "writer_net_usd": 54.8
+      "buyer_net_usd": -32.83,
+      "writer_net_usd": 32.83
     },
     {
-      "spot": 0.1288,
+      "spot": 0.122,
       "shock_pct": 4.4,
-      "buyer_net_usd": -0.81,
-      "writer_net_usd": 0.81
+      "buyer_net_usd": 18.32,
+      "writer_net_usd": -18.32
     },
     {
-      "spot": 0.1342,
+      "spot": 0.1271,
       "shock_pct": 8.8,
-      "buyer_net_usd": 53.17,
-      "writer_net_usd": -53.17
+      "buyer_net_usd": 69.46,
+      "writer_net_usd": -69.46
     },
     {
-      "spot": 0.1396,
+      "spot": 0.1322,
       "shock_pct": 13.1,
-      "buyer_net_usd": 107.16,
-      "writer_net_usd": -107.16
+      "buyer_net_usd": 120.6,
+      "writer_net_usd": -120.6
     },
     {
-      "spot": 0.145,
+      "spot": 0.1374,
       "shock_pct": 17.5,
-      "buyer_net_usd": 161.15,
-      "writer_net_usd": -161.15
+      "buyer_net_usd": 171.75,
+      "writer_net_usd": -171.75
     },
     {
-      "spot": 0.1504,
+      "spot": 0.1425,
       "shock_pct": 21.9,
-      "buyer_net_usd": 215.14,
-      "writer_net_usd": -215.14
+      "buyer_net_usd": 222.89,
+      "writer_net_usd": -222.89
     },
     {
-      "spot": 0.1558,
-      "shock_pct": 26.2,
-      "buyer_net_usd": 253.7,
-      "writer_net_usd": -253.7
+      "spot": 0.1476,
+      "shock_pct": 26.3,
+      "buyer_net_usd": 259.42,
+      "writer_net_usd": -259.42
     },
     {
-      "spot": 0.1612,
+      "spot": 0.1527,
       "shock_pct": 30.6,
-      "buyer_net_usd": 253.7,
-      "writer_net_usd": -253.7
+      "buyer_net_usd": 259.42,
+      "writer_net_usd": -259.42
     },
     {
-      "spot": 0.1666,
+      "spot": 0.1578,
       "shock_pct": 35.0,
-      "buyer_net_usd": 253.7,
-      "writer_net_usd": -253.7
+      "buyer_net_usd": 259.42,
+      "writer_net_usd": -259.42
     }
   ],
   "live_spreads": [
     {
       "option_kind": 0,
       "kind_name": "CALL_SPREAD",
-      "spot": 0.1234,
-      "strike_low": 0.1234,
-      "strike_high": 0.15425,
+      "spot": 0.1169,
+      "strike_low": 0.1169,
+      "strike_high": 0.146125,
       "contracts": 10000.0,
       "days_to_expiry": 14.0,
-      "annual_vol_pct": 57.4,
-      "premium_usd": 54.8028,
-      "writer_margin_usd": 253.6972,
-      "max_payoff_usd": 308.5,
-      "max_buyer_roi_pct": 462.9,
-      "delta": 5001.0717,
-      "breakeven": 0.12888,
+      "annual_vol_pct": 35.0,
+      "premium_usd": 32.8263,
+      "writer_margin_usd": 259.4237,
+      "max_payoff_usd": 292.25,
+      "max_buyer_roi_pct": 790.3,
+      "delta": 5219.0008,
+      "gamma": 494077.059566,
+      "vega_1pct": 0.9064,
+      "prob_profit_pct": 33.9,
+      "breakeven": 0.120183,
       "asset": "XLM",
-      "change_24h_pct": -0.64,
+      "change_24h_pct": -1.85,
       "collateral_coverage_pct": 100.0
     },
     {
       "option_kind": 1,
       "kind_name": "PUT_SPREAD",
-      "spot": 58.16,
-      "strike_low": 46.528,
-      "strike_high": 58.16,
+      "spot": 54.85,
+      "strike_low": 43.88,
+      "strike_high": 54.85,
       "contracts": 100.0,
       "days_to_expiry": 7.0,
-      "annual_vol_pct": 35.0,
-      "premium_usd": 110.1917,
-      "writer_margin_usd": 1053.0083,
-      "max_payoff_usd": 1163.2,
-      "max_buyer_roi_pct": 955.6,
-      "delta": -48.402,
-      "breakeven": 57.058083,
+      "annual_vol_pct": 44.8,
+      "premium_usd": 133.5806,
+      "writer_margin_usd": 963.4194,
+      "max_payoff_usd": 1097.0,
+      "max_buyer_roi_pct": 721.2,
+      "delta": -48.2561,
+      "gamma": 11.696799,
+      "vega_1pct": 3.0235,
+      "prob_profit_pct": 35.2,
+      "breakeven": 53.514194,
       "asset": "SOL",
-      "change_24h_pct": 0.09,
+      "change_24h_pct": -1.31,
       "collateral_coverage_pct": 100.0
     },
     {
       "option_kind": 2,
       "kind_name": "BINARY_CALL",
-      "spot": 1484.49,
-      "strike_low": 1558.7145,
-      "strike_high": 1707.1635,
+      "spot": 1381.41,
+      "strike_low": 1450.4805,
+      "strike_high": 1588.6215,
       "contracts": 10.0,
       "days_to_expiry": 7.0,
-      "annual_vol_pct": 35.0,
-      "premium_usd": 229.9913,
-      "writer_margin_usd": 1254.4987,
-      "max_payoff_usd": 1484.49,
-      "max_buyer_roi_pct": 545.5,
-      "delta": 4.9135,
-      "breakeven": 1558.7145,
+      "annual_vol_pct": 62.3,
+      "premium_usd": 378.6766,
+      "writer_margin_usd": 1002.7334,
+      "max_payoff_usd": 1381.41,
+      "max_buyer_roi_pct": 264.8,
+      "delta": 3.8599,
+      "gamma": 0.01663,
+      "vega_1pct": 3.7916,
+      "prob_profit_pct": 27.4,
+      "breakeven": 1450.4805,
       "asset": "ETH",
-      "change_24h_pct": -0.48,
+      "change_24h_pct": -0.23,
       "collateral_coverage_pct": 100.0
     },
     {
       "option_kind": 0,
       "kind_name": "CALL_SPREAD",
-      "spot": 47525.81,
-      "strike_low": 47525.81,
-      "strike_high": 53228.9072,
+      "spot": 44287.69,
+      "strike_low": 44287.69,
+      "strike_high": 49602.2128,
       "contracts": 0.5,
       "days_to_expiry": 14.0,
-      "annual_vol_pct": 39.4,
-      "premium_usd": 685.3681,
-      "writer_margin_usd": 2166.1805,
-      "max_payoff_usd": 2851.5486,
-      "max_buyer_roi_pct": 316.1,
-      "delta": 0.222,
-      "breakeven": 48896.546147,
+      "annual_vol_pct": 68.0,
+      "premium_usd": 842.7321,
+      "writer_margin_usd": 1814.5293,
+      "max_payoff_usd": 2657.2614,
+      "max_buyer_roi_pct": 215.3,
+      "delta": 0.1557,
+      "gamma": 9e-06,
+      "vega_1pct": 4.4143,
+      "prob_profit_pct": 36.9,
+      "breakeven": 45973.154197,
       "asset": "BTC",
-      "change_24h_pct": -2.15,
+      "change_24h_pct": -3.1,
       "collateral_coverage_pct": 100.0
     }
   ],

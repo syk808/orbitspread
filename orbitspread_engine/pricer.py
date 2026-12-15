@@ -20,14 +20,30 @@ def _norm_pdf(x: float) -> float:
     return math.exp(-0.5 * x * x) / math.sqrt(2.0 * math.pi)
 
 
+def _bs_d1_d2(spot: float, strike: float, t_years: float, vol: float, rate: float = 0.04) -> tuple[float, float]:
+    sqrt_t = math.sqrt(t_years)
+    d1 = (math.log(spot / strike) + (rate + 0.5 * vol * vol) * t_years) / (vol * sqrt_t)
+    return d1, d1 - vol * sqrt_t
+
+
+def _bs_vanilla_gamma_vega(spot: float, strike: float, t_years: float, vol: float, rate: float = 0.04) -> tuple[float, float]:
+    """Return (gamma, vega_per_1pct_vol) identical for European Call & Put via parity."""
+    if t_years <= 1e-9 or vol <= 1e-9:
+        return 0.0, 0.0
+    sqrt_t = math.sqrt(t_years)
+    d1, _ = _bs_d1_d2(spot, strike, t_years, vol, rate)
+    pdf = _norm_pdf(d1)
+    gamma = pdf / (spot * vol * sqrt_t)
+    vega_1pct = (spot * pdf * sqrt_t) * 0.01
+    return gamma, vega_1pct
+
+
 def bs_call_price(spot: float, strike: float, t_years: float, vol: float, rate: float = 0.04) -> tuple[float, float]:
     """Return (call_price, call_delta) under Black-Scholes."""
     if t_years <= 1e-9 or vol <= 1e-9:
         intrinsic = max(0.0, spot - strike)
         return intrinsic, (1.0 if spot > strike else 0.0)
-    sqrt_t = math.sqrt(t_years)
-    d1 = (math.log(spot / strike) + (rate + 0.5 * vol * vol) * t_years) / (vol * sqrt_t)
-    d2 = d1 - vol * sqrt_t
+    d1, d2 = _bs_d1_d2(spot, strike, t_years, vol, rate)
     disc = math.exp(-rate * t_years)
     price = spot * _norm_cdf(d1) - strike * disc * _norm_cdf(d2)
     return max(0.0, price), _norm_cdf(d1)
@@ -46,7 +62,7 @@ def bs_digital_call_price(spot: float, strike: float, t_years: float, vol: float
     if t_years <= 1e-9 or vol <= 1e-9:
         return (1.0 if spot >= strike else 0.0), 0.0
     sqrt_t = math.sqrt(t_years)
-    d2 = (math.log(spot / strike) + (rate - 0.5 * vol * vol) * t_years) / (vol * sqrt_t)
+    _, d2 = _bs_d1_d2(spot, strike, t_years, vol, rate)
     disc = math.exp(-rate * t_years)
     p = disc * _norm_cdf(d2)
     delta = disc * _norm_pdf(d2) / (spot * vol * sqrt_t)
@@ -63,9 +79,9 @@ def price_capped_spread(
     annual_vol: float,
     rate: float = 0.04,
 ) -> dict[str, Any]:
-    """Price a 100%-collateralized CallSpread (0), PutSpread (1), or BinaryEventCall (2)."""
-    if strike_low <= 0 or strike_high <= strike_low or spot <= 0 or contracts <= 0:
-        raise ValueError("Invalid strike/spot/contracts")
+    """Price a 100%-collateralized CallSpread (0), PutSpread (1), or BinaryEventCall (2) with Greeks."""
+    if strike_low <= 0 or strike_high <= strike_low or spot <= 0 or contracts <= 0 or annual_vol < 0:
+        raise ValueError("Invalid strike/spot/contracts/vol")
     t_years = max(days_to_expiry, 0.01) / 365.0
     width = strike_high - strike_low
     max_payoff = width * contracts
@@ -73,21 +89,44 @@ def price_capped_spread(
     if option_kind == 0:
         c_lo, d_lo = bs_call_price(spot, strike_low, t_years, annual_vol, rate)
         c_hi, d_hi = bs_call_price(spot, strike_high, t_years, annual_vol, rate)
+        g_lo, v_lo = _bs_vanilla_gamma_vega(spot, strike_low, t_years, annual_vol, rate)
+        g_hi, v_hi = _bs_vanilla_gamma_vega(spot, strike_high, t_years, annual_vol, rate)
         unit_prem = min(width * 0.96, max(min(1e-6, width * 0.5), c_lo - c_hi))
         delta = (d_lo - d_hi) * contracts
+        gamma = (g_lo - g_hi) * contracts
+        vega_1pct = (v_lo - v_hi) * contracts
         breakeven = strike_low + unit_prem
+        _, d2_be = _bs_d1_d2(spot, breakeven, t_years, max(annual_vol, 1e-6), rate)
+        prob_profit = _norm_cdf(d2_be)
         kind_name = "CALL_SPREAD"
     elif option_kind == 1:
         p_hi, d_hi = bs_put_price(spot, strike_high, t_years, annual_vol, rate)
         p_lo, d_lo = bs_put_price(spot, strike_low, t_years, annual_vol, rate)
+        g_hi, v_hi = _bs_vanilla_gamma_vega(spot, strike_high, t_years, annual_vol, rate)
+        g_lo, v_lo = _bs_vanilla_gamma_vega(spot, strike_low, t_years, annual_vol, rate)
         unit_prem = min(width * 0.96, max(min(1e-6, width * 0.5), p_hi - p_lo))
         delta = (d_hi - d_lo) * contracts
+        gamma = (g_hi - g_lo) * contracts
+        vega_1pct = (v_hi - v_lo) * contracts
         breakeven = strike_high - unit_prem
+        _, d2_be = _bs_d1_d2(spot, breakeven, t_years, max(annual_vol, 1e-6), rate)
+        prob_profit = _norm_cdf(-d2_be)
         kind_name = "PUT_SPREAD"
     elif option_kind == 2:
         dig_p, dig_d = bs_digital_call_price(spot, strike_low, t_years, annual_vol, rate)
         unit_prem = min(width * 0.96, max(min(1e-6, width * 0.5), width * dig_p))
         delta = width * dig_d * contracts
+        if t_years > 1e-9 and annual_vol > 1e-9:
+            d1_lo, d2_lo = _bs_d1_d2(spot, strike_low, t_years, annual_vol, rate)
+            disc = math.exp(-rate * t_years)
+            pdf_d2 = _norm_pdf(d2_lo)
+            gamma = (-disc * pdf_d2 * d1_lo / (spot * spot * annual_vol * annual_vol * t_years)) * width * contracts
+            vega_1pct = (-disc * pdf_d2 * d1_lo / annual_vol) * 0.01 * width * contracts
+            prob_profit = _norm_cdf(d2_lo)
+        else:
+            gamma = 0.0
+            vega_1pct = 0.0
+            prob_profit = 1.0 if spot >= strike_low else 0.0
         breakeven = strike_low
         kind_name = "BINARY_CALL"
     else:
@@ -111,6 +150,9 @@ def price_capped_spread(
         "max_payoff_usd": round(max_payoff, 4),
         "max_buyer_roi_pct": round(max_roi_pct, 1),
         "delta": round(delta, 4),
+        "gamma": round(gamma, 6),
+        "vega_1pct": round(vega_1pct, 4),
+        "prob_profit_pct": round(prob_profit * 100.0, 1),
         "breakeven": round(breakeven, 6),
     }
 
